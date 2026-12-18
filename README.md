@@ -1,2 +1,19 @@
 # zipgate
-Check a static-site ZIP before publishing.
+
+Check a static-site ZIP before publishing. Catch a nested web root and files
+that should never ship, such as .env, private keys, HAR logs or browser profiles.
+
+```console
+$ python demo.py
+demo.zip
+$ python zipgate.py demo.zip
+2 files ready, 56 bytes uncompressed
+```
+
+The check reads ZIP metadata. It never extracts files, opens the website,
+or looks for secrets inside otherwise allowed files. It rejects invalid
+paths, symlinks, case-insensitive duplicates, encrypted entries, and
+archives over 64 MiB or 5,000 entries. A non-empty index.html must be at root.
+
+Exit codes: 0 accepted, 1 needs changes, 2 unreadable ZIP.
+Python 3.10+. Run tests with `python -m unittest -v`.
