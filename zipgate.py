@@ -15,6 +15,7 @@ KEY_EXTENSIONS = {".pem", ".key", ".p12", ".pfx", ".sqlite", ".har", ".log"}
 def check(zip_path):
     errors = []
     names = set()
+    file_names = set()
     index = False
     files = 0
     total = 0
@@ -25,7 +26,7 @@ def check(zip_path):
             name = entry.orig_filename
             parts = name.rstrip("/").split("/")
             display = json.dumps(name[:240])
-            if (not name or not name.isprintable() or "\\" in name or ":" in name
+            if (not name or len(name) > 1024 or not name.isprintable() or "\\" in name or ":" in name
                     or name.startswith("/") or any(x in {"", ".", ".."} for x in parts)):
                 errors.append(f"{display}: invalid archive path")
                 continue
@@ -44,11 +45,21 @@ def check(zip_path):
                 errors.append(f"{display}: not allowed in a static release")
             if entry.is_dir():
                 continue
+            file_names.add(key)
             files += 1
             total += entry.file_size
             index |= name == "index.html" and entry.file_size > 0
         if len(archive.infolist()) > 5000:
             errors.append("archive exceeds 5000 entries")
+    parents = set()
+    for path in names:
+        while "/" in path:
+            path = path.rsplit("/", 1)[0]
+            if path in parents:
+                break
+            parents.add(path)
+    if parents & file_names:
+        errors.append("a path is used as both a file and a directory")
     if not index:
         errors.append("missing non-empty index.html at archive root")
     if total > LIMIT:

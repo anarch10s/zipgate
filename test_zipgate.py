@@ -29,6 +29,13 @@ class ZipgateTests(unittest.TestCase):
         self.assertEqual(len(result), 4)
         self.assertIn("repeated path", result[-1])
 
+    def test_rejects_file_used_as_directory(self):
+        for pair in ([("Assets", "x"), ("assets/style.css", "y")],
+                     [("assets/style.css", "y"), ("Assets", "x")]):
+            with self.subTest(entries=pair):
+                self.assertIn("a path is used as both a file and a directory",
+                              self.make([("index.html", "x"), *pair])[2])
+
     def test_rejects_symlink(self):
         link = ZipInfo("assets/link")
         link.create_system = 3

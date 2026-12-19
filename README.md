@@ -12,8 +12,8 @@ $ python zipgate.py demo.zip
 
 The check reads ZIP metadata. It never extracts files, opens the website,
 or looks for secrets inside otherwise allowed files. It rejects invalid
-paths, symlinks, case-insensitive duplicates, encrypted entries, and
-archives over 64 MiB or 5,000 entries. A non-empty index.html must be at root.
+paths, file/directory conflicts, symlinks, case-insensitive duplicates, encrypted entries, and
+archives over 64 MiB or 5,000 entries. A non-empty index.html must be at root. Paths are limited to 1024 characters.
 
 Exit codes: 0 accepted, 1 needs changes, 2 unreadable ZIP.
 Python 3.10+. Run tests with `python -m unittest -v`.
