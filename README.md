@@ -14,11 +14,20 @@ If the archive contains `dist/index.html` instead of `index.html` at the
 root, the same command exits with code 1:
 
 ```console
+$ mkdir -p dist
+$ printf '<title>Demo</title>\n' > dist/index.html
+$ python -m zipfile -c nested.zip dist/
 $ python zipgate.py nested.zip
 missing non-empty index.html at archive root
 ```
 
-Zip the contents of the output folder, not the folder itself.
+Zip the contents of the output folder, not the folder itself:
+
+```console
+$ (cd dist && python -m zipfile -c ../fixed.zip index.html)
+$ python zipgate.py fixed.zip
+1 files ready, 20 bytes uncompressed
+```
 
 The check reads ZIP metadata. It never extracts files, opens the website,
 or looks for secrets inside otherwise allowed files. It rejects invalid
