@@ -10,6 +10,16 @@ $ python zipgate.py demo.zip
 2 files ready, 56 bytes uncompressed
 ```
 
+If the archive contains `dist/index.html` instead of `index.html` at the
+root, the same command exits with code 1:
+
+```console
+$ python zipgate.py nested.zip
+missing non-empty index.html at archive root
+```
+
+Zip the contents of the output folder, not the folder itself.
+
 The check reads ZIP metadata. It never extracts files, opens the website,
 or looks for secrets inside otherwise allowed files. It rejects invalid
 paths, file/directory conflicts, symlinks, case-insensitive duplicates, encrypted entries, and
